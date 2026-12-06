@@ -567,6 +567,7 @@ function OverviewTab({ metrics, filters, onFunnelClick, onStalledClick, onYetToS
   return (
     <div>
       <div data-recruitment-kpis style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 10, marginBottom: 18 }}>
+        <KpiCard label="Total Roles" value={metrics.totalRoles} />
         <KpiCard label="Total Positions" value={metrics.totalPositions} />
         <KpiCard label="Closed" value={metrics.closedSlots} role="suc" />
         <KpiCard label="In Progress" value={metrics.openSlots} role="acc" />
