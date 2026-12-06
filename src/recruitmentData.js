@@ -387,6 +387,36 @@ export function computeDashboardMetrics(roleLocationsWithCandidates) {
     totalSlots,
     openSlots,
     totalRoles: [...uniqueRoleIds].filter(Boolean).length,
+    closedRoles: (() => {
+      const byRole = new Map();
+      for (const rl of roleLocationsWithCandidates) {
+        const id = rl.roles?.role_id;
+        if (!id) continue;
+        if (!byRole.has(id)) byRole.set(id, []);
+        byRole.get(id).push(rl.derived_status);
+      }
+      return [...byRole.values()].filter(statuses => statuses.length > 0 && statuses.every(status => status === 'Closed')).length;
+    })(),
+    yetToStartRoles: (() => {
+      const byRole = new Map();
+      for (const rl of roleLocationsWithCandidates) {
+        const id = rl.roles?.role_id;
+        if (!id) continue;
+        if (!byRole.has(id)) byRole.set(id, []);
+        byRole.get(id).push(rl.derived_status);
+      }
+      return [...byRole.values()].filter(statuses => statuses.length > 0 && statuses.every(status => status === 'Yet to Start')).length;
+    })(),
+    inProgressRoles: (() => {
+      const byRole = new Map();
+      for (const rl of roleLocationsWithCandidates) {
+        const id = rl.roles?.role_id;
+        if (!id) continue;
+        if (!byRole.has(id)) byRole.set(id, []);
+        byRole.get(id).push(rl.derived_status);
+      }
+      return [...byRole.values()].filter(statuses => statuses.some(status => !['Closed', 'Yet to Start', 'Cancelled'].includes(status))).length;
+    })(),
     totalRoleLocations: roleLocationsWithCandidates.filter(
       rl => !['Yet to Start', 'On Hold', 'Deferred', 'Cancelled', 'Closed'].includes(rl.derived_status)
     ).length,
