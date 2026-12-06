@@ -469,6 +469,26 @@ function funnelStyle(stage) {
   return ['neu'];
 }
 
+function StatusSummaryCard({ label, roles, positions, role }) {
+  const accent = role === 'suc' ? 'var(--suc-fill)' : role === 'acc' ? 'var(--acc-fill)' : 'var(--bds)';
+  const accentText = role === 'suc' ? 'var(--suc-tx)' : role === 'acc' ? 'var(--acc-tx)' : 'var(--tx1)';
+  return (
+    <div style={{ background: 'var(--bg2)', border: '1px solid var(--bd)', borderTop: `3px solid ${accent}`, borderRadius: 8, padding: '13px 14px', minWidth: 0, boxShadow: '0 1px 2px rgba(15,42,67,0.04)' }}>
+      <p style={{ fontSize: 12, fontWeight: 650, color: accentText, margin: '0 0 12px' }}>{label}</p>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+        <div>
+          <p style={{ fontSize: 10, color: 'var(--txm)', margin: '0 0 3px' }}>Roles</p>
+          <p style={{ fontSize: 21, fontWeight: 600, color: 'var(--tx1)', margin: 0, lineHeight: 1.2 }}>{roles}</p>
+        </div>
+        <div>
+          <p style={{ fontSize: 10, color: 'var(--txm)', margin: '0 0 3px' }}>Positions</p>
+          <p style={{ fontSize: 21, fontWeight: 600, color: 'var(--tx1)', margin: 0, lineHeight: 1.2 }}>{positions}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function KpiCard({ label, value, role }) {
   return (
     <div style={{ background: 'var(--bg2)', border: '1px solid var(--bd)', borderTop: role === 'acc' ? '3px solid var(--acc-fill)' : role === 'suc' ? '3px solid var(--suc-fill)' : role === 'dgr' ? '3px solid var(--dgr-fill)' : '3px solid var(--bds)', borderRadius: 8, padding: '13px 14px', flex: 1, minWidth: 0, boxShadow: '0 1px 2px rgba(15,42,67,0.04)' }}>
@@ -566,12 +586,13 @@ function CollapsibleSection({ title, defaultOpen = true, children }) {
 function OverviewTab({ metrics, filters, onFunnelClick, onStalledClick, onYetToStartClick, stalledCount, overdueCount = 0, showOverdue = false, onOverdueClick }) {
   return (
     <div>
-      <div data-recruitment-kpis style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 10, marginBottom: 18 }}>
-        <KpiCard label="Total Roles" value={metrics.totalRoles} />
-        <KpiCard label="Total Positions" value={metrics.totalPositions} />
-        <KpiCard label="Closed" value={metrics.closedSlots} role="suc" />
-        <KpiCard label="In Progress" value={metrics.openSlots} role="acc" />
-        <div onClick={onYetToStartClick} style={{ cursor: 'pointer' }}><KpiCard label="Yet to Start" value={metrics.yetToStartSlots} role="neu" /></div>
+      <div data-recruitment-kpis style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10, marginBottom: 18 }}>
+        <StatusSummaryCard label="Total" roles={metrics.totalRoles} positions={metrics.totalPositions} />
+        <StatusSummaryCard label="Closed" roles={metrics.closedRoles} positions={metrics.closedSlots} role="suc" />
+        <StatusSummaryCard label="In Progress" roles={metrics.inProgressRoles} positions={metrics.openSlots} role="acc" />
+        <div onClick={onYetToStartClick} style={{ cursor: 'pointer' }}><StatusSummaryCard label="Yet to Start" roles={metrics.yetToStartRoles} positions={metrics.yetToStartSlots} /></div>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 10, marginBottom: 18 }}>
         <KpiCard label="Fill Rate" value={`${metrics.fillRatePct}%`} role="acc" />
         <div onClick={onStalledClick} style={{ cursor: 'pointer' }}><KpiCard label="Stalled Onboarding" value={stalledCount} role="dgr" /></div>
         {showOverdue && <div onClick={onOverdueClick} style={{ cursor: 'pointer' }}><KpiCard label="Overdue resumption" value={overdueCount} role="dgr" /></div>}
