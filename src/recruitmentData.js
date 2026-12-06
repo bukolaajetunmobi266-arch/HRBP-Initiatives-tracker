@@ -267,12 +267,14 @@ export function computeDashboardMetrics(roleLocationsWithCandidates) {
   ];
 
   for (const rl of roleLocationsWithCandidates) {
+    // Count distinct requisitions independently of position quantities. A role
+    // remains a role even when its position count has not yet been entered.
+    if (rl.roles?.role_id) uniqueRoleIds.add(rl.roles.role_id);
     const positions = Math.max(0, Number(rl.no_of_positions || 0));
     if (!positions) continue;
 
     const status = rl.derived_status;
     const divisionName = rl.roles?.divisions?.name || 'Unassigned';
-    uniqueRoleIds.add(rl.roles?.role_id);
 
     if (!divisionAgg[divisionName]) {
       divisionAgg[divisionName] = { slots: 0, secured: 0, closed: 0 };
