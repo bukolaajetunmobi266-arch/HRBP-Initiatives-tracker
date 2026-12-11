@@ -162,7 +162,10 @@ function validateRow(raw: any, rowNum: number) {
   parseDate(raw["Start Date"], true);
   parseDate(raw["Required Resumption Date"], true);
   const hiringYearRaw = clean(raw["Hiring Year"]);
-  if (hiringYearRaw && (!Number.isInteger(Number(hiringYearRaw)) || Number(hiringYearRaw) < 2000 || Number(hiringYearRaw) > 2100)) {
+  if (!hiringYearRaw) {
+    throw new Error(`Row ${rowNum}: Hiring Year is required. Enter the intended recruitment year (e.g. 2026 or 2027).`);
+  }
+  if (!Number.isInteger(Number(hiringYearRaw)) || Number(hiringYearRaw) < 2000 || Number(hiringYearRaw) > 2100) {
     throw new Error(`Row ${rowNum}: Hiring Year must be a year between 2000 and 2100.`);
   }
   if (!ROLE_LOCATION_STATUSES.includes(status)) {
