@@ -58,7 +58,7 @@ export function parseUploadFile(text, mode = 'roles') {
 // Keep the analyst-facing template intentionally small. Recruitment-stage fields are maintained in the app after upload.
 const REQUIRED_ROLE_HEADERS = [
   'Division', 'Role Title', 'Role Type', 'Location', 'No. of Positions',
-  'Date Request Received', 'Start Date',
+  'Date Request Received', 'Start Date', 'Hiring Year',
 ];
 const REQUIRED_CANDIDATE_HEADERS = [
   ...REQUIRED_ROLE_HEADERS, 'Candidate Name', 'Employment Type', 'Recruitment Stage', 'Contact Phone',
@@ -224,7 +224,7 @@ function validateParsedRows(parsed, mode) {
       const parsedDate = new Date(row['Required Resumption Date']);
       if (Number.isNaN(parsedDate.getTime())) rowErrors.push(`Row ${rowNum}: Invalid Required Resumption Date. Use YYYY-MM-DD or leave it blank if unknown.`);
     }
-    if (row['Hiring Year'] && !isBlankLike(row['Hiring Year']) && (!Number.isInteger(Number(row['Hiring Year'])) || Number(row['Hiring Year']) < 2000 || Number(row['Hiring Year']) > 2100)) {
+    if (isBlankLike(row['Hiring Year'])) {\n      rowErrors.push(`Row ${rowNum}: Hiring Year is required. Enter 2026 or 2027 as applicable.`);\n    } else if (!Number.isInteger(Number(row['Hiring Year'])) || Number(row['Hiring Year']) < 2000 || Number(row['Hiring Year']) > 2100) {
       rowErrors.push(`Row ${rowNum}: Hiring Year must be a year between 2000 and 2100.`);
     }
 
